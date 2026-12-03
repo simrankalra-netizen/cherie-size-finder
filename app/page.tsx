@@ -8,6 +8,7 @@
 
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import GlassLinkButton from "../components/GlassLinkButton";
 import HeroMonogram from "../components/HeroMonogram";
 import ProductCard from "../components/ProductCard";
 import { Sparkle } from "../components/CherieCharacter";
@@ -72,9 +73,7 @@ export default function Home() {
             <Link href="/shop" className="primary">
               Shop the collection
             </Link>
-            <Link href="/size-finder" className="secondary">
-              Find your size
-            </Link>
+            <GlassLinkButton href="/size-finder">Find your size</GlassLinkButton>
           </div>
         </div>
       </section>

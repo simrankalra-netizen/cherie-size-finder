@@ -1,0 +1,29 @@
+/* Tailwind CSS, for the shadcn components in components/ui.
+   We load Tailwind's theme and utility classes, but NOT its "preflight" reset,
+   so the hand-written Cherié styles in globals.css and shop.css look exactly
+   as before. Tailwind sits in CSS layers, so those styles still win where both
+   apply; Tailwind classes only style the elements that use them. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* The brand film has its own project; don't scan it for classes. */
+@source not "../video";
+
+/* shadcn's colour names, pointed at the Cherié brand colours (set in globals.css). */
+@theme inline {
+  --color-background: var(--cream);
+  --color-foreground: var(--ink);
+  --color-primary: var(--cherry);
+  --color-primary-foreground: var(--paper);
+  --color-secondary: var(--logo-cream);
+  --color-secondary-foreground: var(--cherry);
+  --color-muted: var(--beige);
+  --color-muted-foreground: var(--ink-soft);
+  --color-accent: var(--blush);
+  --color-accent-foreground: var(--cherry);
+  --color-destructive: #b42318;
+  --color-border: var(--beige);
+  --color-input: var(--beige);
+  --color-ring: var(--rose);
+}

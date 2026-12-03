@@ -5,6 +5,7 @@ import CherieCharacter from "../components/CherieCharacter";
 import Motion from "../components/Motion";
 import SiteHeader from "../components/SiteHeader";
 import { HERO_VIDEO } from "../data/products";
+import "./tailwind.css";
 import "./globals.css";
 import "./shop.css";
 
