@@ -15,6 +15,3 @@ next-env.d.ts
 
 .vercel
 .env*
-
-# Motion graphics video project (built separately)
-video/

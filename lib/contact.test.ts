@@ -1,50 +1,102 @@
-// Automatic checks for the contact form rules. Run with: npm test
+// Automatic checks for the contact form rules and emails. Run with: npm test
 import { describe, expect, it } from "vitest";
-import { checkContact, escapeHtml, looksLikeBot } from "./contact";
+import { BANNED_PHRASES } from "./copy-guard";
+import { validateContact, REPLY_WITHIN } from "./contact";
+import { escapeHtml, ownerNotification, visitorAcknowledgement } from "./contact-emails";
+import { allowRequest } from "./rate-limit";
 
-const good = { name: "Ananya", email: "ananya@example.com", phone: "", message: "Hello, when is the first drop?", consent: true };
+const good = {
+  name: "  Ananya Rao ",
+  email: " Ananya@Example.com ",
+  phone: "",
+  message: "Hello! Is the bralette good for long commutes?",
+  consent: true,
+};
 
-describe("contact form checks", () => {
-  it("accepts a normal message", () => {
-    const r = checkContact(good);
-    expect(r.ok).toBe(true);
-    if (r.ok) expect(r.data).toEqual({ name: "Ananya", email: "ananya@example.com", phone: null, message: "Hello, when is the first drop?" });
-  });
-
-  it("tidies spaces and lower-cases the email", () => {
-    const r = checkContact({ ...good, name: "  Ananya   Rao ", email: " Ananya@Example.COM " });
-    expect(r.ok && r.data).toMatchObject({ name: "Ananya Rao", email: "ananya@example.com" });
+describe("checking the fields (the server runs these too)", () => {
+  it("accepts a good message, tidies spaces, lowercases the email, empty phone → null", () => {
+    const r = validateContact(good);
+    expect(r).toEqual({
+      ok: true,
+      data: { name: "Ananya Rao", email: "ananya@example.com", phone: null, message: good.message, consent: true },
+    });
   });
 
   it.each([
-    ["missing name", { name: "" }, "name"],
-    ["name too long", { name: "a".repeat(101) }, "name"],
-    ["missing email", { email: "" }, "email"],
-    ["bad email", { email: "ananya@" }, "email"],
-    ["email with spaces", { email: "an anya@example.com" }, "email"],
-    ["phone with letters", { phone: "call me" }, "phone"],
-    ["phone too short", { phone: "123" }, "phone"],
-    ["missing message", { message: " " }, "message"],
-    ["message too short", { message: "hi" }, "message"],
-    ["message too long", { message: "a".repeat(2001) }, "message"],
-    ["consent not ticked", { consent: false }, "consent"],
-    ["consent sent as text", { consent: "true" }, "consent"],
-  ] as [string, object, string][])("rejects %s", (_name, change, field) => {
-    const r = checkContact({ ...good, ...change });
+    ["no name", { ...good, name: "   " }, "name"],
+    ["name too long", { ...good, name: "a".repeat(101) }, "name"],
+    ["name on two lines", { ...good, name: "Ana\nRao" }, "name"],
+    ["no email", { ...good, email: "" }, "email"],
+    ["bad email", { ...good, email: "ananya@" }, "email"],
+    ["email too long", { ...good, email: `${"a".repeat(250)}@x.in` }, "email"],
+    ["phone with letters", { ...good, phone: "call me" }, "phone"],
+    ["phone too long", { ...good, phone: "9".repeat(31) }, "phone"],
+    ["no message", { ...good, message: " " }, "message"],
+    ["message too long", { ...good, message: "a".repeat(2001) }, "message"],
+    ["consent not ticked", { ...good, consent: false }, "consent"],
+    ["consent sent as text", { ...good, consent: "true" }, "consent"],
+  ])("rejects %s with a friendly message", (_name, input, field) => {
+    const r = validateContact(input);
     expect(r.ok).toBe(false);
-    expect(!r.ok && r.errors).toHaveProperty(field);
+    if (!r.ok) expect(r.fieldErrors[field as keyof typeof r.fieldErrors]).toMatch(/\w/);
   });
 
-  it("accepts a normal phone number", () => {
-    expect(checkContact({ ...good, phone: "+91 98765 43210" }).ok).toBe(true);
+  it("rejects an empty or broken request", () => {
+    expect(validateContact(null).ok).toBe(false);
+    expect(validateContact("hello").ok).toBe(false);
+  });
+});
+
+describe("the emails", () => {
+  const data = (() => {
+    const r = validateContact({ ...good, phone: "+91 98765 43210", message: "Hi <script>alert(1)</script>\nThanks" });
+    if (!r.ok) throw new Error("test data invalid");
+    return r.data;
+  })();
+  const meta = { id: "abc-123", createdAt: "2026-11-24T06:30:00Z", consentAt: "2026-11-24T06:30:00Z" };
+
+  it("owner email: subject names the sender and includes every field", () => {
+    const e = ownerNotification(data, meta);
+    expect(e.subject).toBe("New message from Ananya Rao");
+    for (const part of ["Ananya Rao", "ananya@example.com", "+91 98765 43210", "Thanks", "abc-123", "Consent"]) {
+      expect(e.html).toContain(part);
+      expect(e.text).toContain(part);
+    }
   });
 
-  it("spots the honeypot", () => {
-    expect(looksLikeBot({ ...good, website: "spam.example" })).toBe(true);
-    expect(looksLikeBot(good)).toBe(false);
+  it("anything the visitor typed is escaped, so it can't change the email", () => {
+    const e = ownerNotification(data, meta);
+    expect(e.html).not.toContain("<script>");
+    expect(e.html).toContain("&lt;script&gt;");
+    expect(escapeHtml(`"<a>&'`)).toBe("&quot;&lt;a&gt;&amp;&#39;");
   });
 
-  it("makes text safe for HTML emails", () => {
-    expect(escapeHtml(`<script>"x" & 'y'</script>`)).toBe("&lt;script&gt;&quot;x&quot; &amp; &#39;y&#39;&lt;/script&gt;");
+  it("acknowledgement: exact subject, brand colours, reply time, Cherié with its accent", () => {
+    const e = visitorAcknowledgement(data);
+    expect(e.subject).toBe("We've got your message — Cherié");
+    expect(e.html).toContain("#EFEAE3");
+    expect(e.html).toContain("#5E0B15");
+    expect(e.html).toContain(REPLY_WITHIN);
+    expect(e.text).toContain(REPLY_WITHIN);
+    expect(`${e.html} ${e.text}`).not.toMatch(/\bcherie\b/i);
+    expect(e.html).not.toContain("<script>");
+  });
+
+  it("acknowledgement makes no banned claims (eco, biodegradable, carbon neutral, skin)", () => {
+    const e = visitorAcknowledgement({ ...data, message: "Just checking sizes" });
+    const all = `${e.subject} ${e.html} ${e.text}`.toLowerCase();
+    for (const phrase of [...BANNED_PHRASES, "100% biodegradable", "carbon neutral"]) {
+      expect(all).not.toContain(phrase);
+    }
+  });
+});
+
+describe("the per-visitor limit", () => {
+  it("allows 5 messages in 10 minutes, then says slow down, then allows again later", () => {
+    const start = 1_000_000;
+    for (let i = 0; i < 5; i++) expect(allowRequest("visitor-a", start + i)).toBe(true);
+    expect(allowRequest("visitor-a", start + 10)).toBe(false);
+    expect(allowRequest("visitor-b", start + 10)).toBe(true);
+    expect(allowRequest("visitor-a", start + 10 * 60 * 1000 + 10)).toBe(true);
   });
 });

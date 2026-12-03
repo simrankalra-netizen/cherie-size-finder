@@ -1,4 +1,4 @@
-// The hero's monogram: a large italic "C" from the Cherié logo, inside a cream
+// The hero's monogram: a large italic "C" from the Cherié logo, inside the cream
 // badge, with a ring of words that turns slowly around it.
 
 export default function HeroMonogram() {
@@ -9,7 +9,7 @@ export default function HeroMonogram() {
       </defs>
       <g className="monogram-ring">
         <text className="monogram-ring-text">
-          {/* textLength stretches the words to fill the whole circle evenly */}
+          {/* textLength spreads the words evenly around the whole circle */}
           <textPath href="#monogram-ring" startOffset="0" textLength="930" lengthAdjust="spacing">
             Soft · Wire-free · Sized with care · S · M · L · XL ·
           </textPath>

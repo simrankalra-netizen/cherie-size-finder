@@ -31,5 +31,15 @@ export default function Motion() {
     return () => watcher.disconnect();
   }, [pathname]);
 
+  // Close the phone menu once a link in it is tapped.
+  useEffect(() => {
+    const close = (event: MouseEvent) => {
+      const link = (event.target as HTMLElement).closest(".menu-panel a");
+      if (link) link.closest("details")?.removeAttribute("open");
+    };
+    document.addEventListener("click", close);
+    return () => document.removeEventListener("click", close);
+  }, []);
+
   return null;
 }

@@ -1,5 +1,5 @@
-// The Cherié character: the two cherries from the Cherié icon, wearing their
-// tiny pink bra, brought to life with faces. They sway gently from their
+// The Cherié character: the two cherries from the Cherié icon, brought to life
+// with faces. They sway gently from their
 // stems and blink now and then. Their face changes with the mood:
 //   happy    – a smile (a size was found)
 //   thinking – looking up, with a small "o" (waiting for the fit note)
@@ -62,9 +62,9 @@ export default function CherieCharacter({ mood = "happy", size = 200, disc = fal
   return (
     <svg
       className={`character ${className}`}
-      viewBox={disc ? "-20 -20 240 240" : "0 0 200 205"}
+      viewBox={disc ? "-20 -20 240 240" : "0 0 200 190"}
       width={size}
-      height={size * (disc ? 1 : 205 / 200)}
+      height={size * (disc ? 1 : 190 / 200)}
       {...a11y}
     >
       {disc && (
@@ -85,15 +85,6 @@ export default function CherieCharacter({ mood = "happy", size = 200, disc = fal
         <g className="char-twin">
           <Face cx={134} mood={mood} />
         </g>
-
-        {/* the tiny pink bra */}
-        <path d="M32 162 L38 126" stroke={PINK} strokeWidth="3" strokeLinecap="round" />
-        <path d="M168 162 L162 126" stroke={PINK} strokeWidth="3" strokeLinecap="round" />
-        <path d="M30 162 Q48 154 66 157 Q84 154 102 162 L99 184 Q66 196 33 184 Z" fill={PINK} stroke={CHERRY} strokeWidth="2" strokeLinejoin="round" />
-        <path d="M98 162 Q116 154 134 157 Q152 154 170 162 L167 184 Q134 196 101 184 Z" fill={PINK} stroke={CHERRY} strokeWidth="2" strokeLinejoin="round" />
-        <path d="M37 176 Q66 186 95 176" stroke={CHERRY} strokeWidth="1.2" strokeDasharray="2 3" fill="none" />
-        <path d="M105 176 Q134 186 163 176" stroke={CHERRY} strokeWidth="1.2" strokeDasharray="2 3" fill="none" />
-        <path d="M33 184 Q66 196 99 184 Q134 196 167 184 L167 191 Q134 203 99 191 Q66 203 33 191 Z" fill="#d99aa8" stroke={CHERRY} strokeWidth="1.5" strokeLinejoin="round" />
       </g>
     </svg>
   );

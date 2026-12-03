@@ -1,90 +1,130 @@
-// The two emails the contact form sends. All visitor text is escaped before
-// it goes into HTML, so nobody can inject links or code into these emails.
-// Copy rule: fit and comfort only; no "eco-friendly", "100% biodegradable",
-// "carbon neutral" or skin-health claims.
+// The two emails sent after a message is saved. Plain code, no AI.
+// Everything the visitor typed is escaped before it goes into HTML, so a
+// message containing <tags> shows as text and can't change the email.
 
-import { escapeHtml, type ContactData } from "./contact";
-
-/** How soon Cherié promises to reply. Change it here if your promise changes. */
-export const REPLY_WITHIN = "2 working days";
+import { REPLY_WITHIN, type ContactData } from "./contact";
 
 const CREAM = "#EFEAE3";
 const CHERRY = "#5E0B15";
 const PAPER = "#F7F2EC";
-const BEIGE = "#E6D5BD";
 const INK = "#3A2A2C";
+const LINE = "#E6D5BD";
 
-const paragraphs = (value: string) => escapeHtml(value).replace(/\r?\n/g, "<br>");
+export type Email = { subject: string; html: string; text: string };
 
-function frame(inner: string) {
-  return `<!doctype html>
-<html lang="en">
-<body style="margin:0;padding:0;background:${CREAM};">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${CREAM};padding:32px 16px;">
-    <tr><td align="center">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${PAPER};border:1px solid ${BEIGE};border-radius:6px;">
-        <tr><td style="padding:32px 28px;font-family:Georgia,'Times New Roman',serif;color:${INK};font-size:16px;line-height:1.6;">
-          <p style="margin:0 0 24px;font-size:28px;font-style:italic;color:${CHERRY};">Cherié</p>
-          ${inner}
-        </td></tr>
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+const oneLine = (value: string) => value.replace(/[\r\n]+/g, " ").trim();
+const firstName = (name: string) => oneLine(name).split(/\s+/)[0] || oneLine(name);
+const multiline = (value: string) => escapeHtml(value).replace(/\r?\n/g, "<br>");
+
+function formatTime(iso: string): string {
+  return new Date(iso).toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+/** Email 1: tells the website owner about the new message. */
+export function ownerNotification(data: ContactData, meta: { id: string; createdAt: string; consentAt: string }): Email {
+  const rows: [string, string][] = [
+    ["Name", escapeHtml(data.name)],
+    ["Email", `<a href="mailto:${escapeHtml(data.email)}" style="color:${CHERRY}">${escapeHtml(data.email)}</a>`],
+    ["Phone", data.phone ? escapeHtml(data.phone) : "Not given"],
+    ["Message", multiline(data.message)],
+    ["Consent", `Yes, given ${escapeHtml(formatTime(meta.consentAt))} IST`],
+    ["Received", `${escapeHtml(formatTime(meta.createdAt))} IST`],
+    ["Submission ID", escapeHtml(meta.id)],
+  ];
+
+  const html = `<!doctype html>
+<html><body style="margin:0;padding:24px;background:${CREAM};font-family:Arial,Helvetica,sans-serif;color:${INK}">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:${PAPER};border:1px solid ${LINE};border-radius:6px">
+    <tr><td style="padding:28px 28px 8px">
+      <p style="margin:0;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${CHERRY}">Cherié website · contact form</p>
+      <h1 style="margin:8px 0 0;font-family:Georgia,serif;font-size:24px;color:${CHERRY}">New message from ${escapeHtml(oneLine(data.name))}</h1>
+    </td></tr>
+    <tr><td style="padding:16px 28px 28px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:1.5">
+        ${rows
+          .map(
+            ([label, value]) => `<tr>
+          <td style="padding:10px 12px 10px 0;border-top:1px solid ${LINE};vertical-align:top;width:120px;color:${CHERRY};font-weight:bold">${label}</td>
+          <td style="padding:10px 0;border-top:1px solid ${LINE};vertical-align:top">${value}</td>
+        </tr>`,
+          )
+          .join("")}
       </table>
+      <p style="margin:20px 0 0;font-size:13px;color:#6F5F60">Reply to this email to answer ${escapeHtml(firstName(data.name))} directly.</p>
     </td></tr>
   </table>
-</body>
-</html>`;
+</body></html>`;
+
+  const text = [
+    `New message from ${oneLine(data.name)} (Cherié website contact form)`,
+    "",
+    `Name: ${oneLine(data.name)}`,
+    `Email: ${data.email}`,
+    `Phone: ${data.phone ?? "Not given"}`,
+    `Consent: Yes, given ${formatTime(meta.consentAt)} IST`,
+    `Received: ${formatTime(meta.createdAt)} IST`,
+    `Submission ID: ${meta.id}`,
+    "",
+    "Message:",
+    data.message,
+    "",
+    `Reply to this email to answer ${firstName(data.name)} directly.`,
+  ].join("\n");
+
+  return { subject: `New message from ${oneLine(data.name)}`, html, text };
 }
 
-/** The automatic reply to the person who wrote in. */
-export function acknowledgementEmail(data: ContactData) {
-  const firstName = data.name.split(" ")[0];
-  const subject = "We've got your message — Cherié";
-  const html = frame(`
-    <p style="margin:0 0 16px;">Hi ${escapeHtml(firstName)},</p>
-    <p style="margin:0 0 16px;">Thank you for writing to Cherié. We've received your message, and we'll reply within ${REPLY_WITHIN}.</p>
-    <p style="margin:0 0 8px;color:${CHERRY};font-size:13px;letter-spacing:0.12em;text-transform:uppercase;font-family:Arial,sans-serif;">Your message</p>
-    <p style="margin:0 0 24px;padding:16px;background:${CREAM};border-left:2px solid ${CHERRY};">${paragraphs(data.message)}</p>
-    <p style="margin:0;">Warmly,<br>The Cherié team</p>
-    <p style="margin:24px 0 0;font-size:12px;color:#6F5F60;font-family:Arial,sans-serif;">You're receiving this because you sent us a message through the Cherié website.</p>
-  `);
-  const text = `Hi ${firstName},
+/** Email 2: a warm, short acknowledgement to the person who wrote to us. */
+export function visitorAcknowledgement(data: ContactData): Email {
+  const name = escapeHtml(firstName(data.name));
 
-Thank you for writing to Cherié. We've received your message, and we'll reply within ${REPLY_WITHIN}.
+  const html = `<!doctype html>
+<html><body style="margin:0;padding:24px;background:${CREAM};font-family:Arial,Helvetica,sans-serif;color:${INK}">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto">
+    <tr><td style="padding:8px 0 20px;text-align:center">
+      <span style="font-family:Georgia,serif;font-style:italic;font-size:30px;color:${CHERRY}">Cherié</span>
+    </td></tr>
+    <tr><td style="background:${PAPER};border:1px solid ${LINE};border-radius:6px;padding:32px 28px">
+      <h1 style="margin:0 0 16px;font-family:Georgia,serif;font-size:26px;font-weight:normal;color:${CHERRY}">Thank you, ${name}.</h1>
+      <p style="margin:0 0 14px;font-size:16px;line-height:1.6">We've got your message, and it's safely with us.</p>
+      <p style="margin:0 0 14px;font-size:16px;line-height:1.6">Someone from Cherié will reply within ${REPLY_WITHIN}. There's nothing else you need to do in the meantime.</p>
+      <p style="margin:24px 0 6px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${CHERRY}">Your message</p>
+      <p style="margin:0;padding:14px 16px;background:${CREAM};border-left:2px solid ${CHERRY};font-size:15px;line-height:1.6">${multiline(data.message)}</p>
+      <p style="margin:24px 0 0;font-size:16px;line-height:1.6">Warmly,<br><span style="font-family:Georgia,serif;font-style:italic;color:${CHERRY}">Cherié</span></p>
+    </td></tr>
+    <tr><td style="padding:18px 8px 0;text-align:center;font-size:12px;line-height:1.5;color:#6F5F60">
+      You're receiving this because you wrote to us through the Cherié website.
+    </td></tr>
+  </table>
+</body></html>`;
 
-Your message:
-${data.message}
+  const text = [
+    `Thank you, ${firstName(data.name)}.`,
+    "",
+    "We've got your message, and it's safely with us.",
+    `Someone from Cherié will reply within ${REPLY_WITHIN}. There's nothing else you need to do in the meantime.`,
+    "",
+    "Your message:",
+    data.message,
+    "",
+    "Warmly,",
+    "Cherié",
+    "",
+    "You're receiving this because you wrote to us through the Cherié website.",
+  ].join("\n");
 
-Warmly,
-The Cherié team
-
-You're receiving this because you sent us a message through the Cherié website.`;
-  return { subject, html, text };
-}
-
-/** The notification to the website owner, with every field. */
-export function ownerEmail(data: ContactData, meta: { id: string; consentAt: string }) {
-  const subject = `New message from ${data.name}`;
-  const row = (label: string, value: string) =>
-    `<tr><td style="padding:8px 12px 8px 0;vertical-align:top;color:${CHERRY};font-family:Arial,sans-serif;font-size:13px;white-space:nowrap;">${label}</td><td style="padding:8px 0;vertical-align:top;">${value}</td></tr>`;
-  const html = frame(`
-    <p style="margin:0 0 16px;">A new message arrived through the contact form. Reply to this email to answer ${escapeHtml(data.name)} directly.</p>
-    <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-top:1px solid ${BEIGE};">
-      ${row("Name", escapeHtml(data.name))}
-      ${row("Email", escapeHtml(data.email))}
-      ${row("Phone", data.phone ? escapeHtml(data.phone) : "Not given")}
-      ${row("Message", paragraphs(data.message))}
-      ${row("Consent", `Given at ${escapeHtml(meta.consentAt)}`)}
-      ${row("Saved as", escapeHtml(meta.id))}
-    </table>
-  `);
-  const text = `New message from ${data.name}
-
-Name: ${data.name}
-Email: ${data.email}
-Phone: ${data.phone ?? "Not given"}
-Consent: given at ${meta.consentAt}
-Saved as: ${meta.id}
-
-Message:
-${data.message}`;
-  return { subject, html, text };
+  return { subject: "We've got your message — Cherié", html, text };
 }

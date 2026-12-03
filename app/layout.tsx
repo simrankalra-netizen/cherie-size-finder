@@ -3,7 +3,10 @@ import Link from "next/link";
 import { Cormorant_Garamond, Jost, Sacramento } from "next/font/google";
 import CherieCharacter from "../components/CherieCharacter";
 import Motion from "../components/Motion";
+import SiteHeader from "../components/SiteHeader";
+import { HERO_VIDEO } from "../data/products";
 import "./globals.css";
+import "./shop.css";
 
 const heading = Cormorant_Garamond({
   subsets: ["latin"],
@@ -16,8 +19,9 @@ const body = Jost({ subsets: ["latin"], weight: ["400", "500"], variable: "--fon
 const script = Sacramento({ subsets: ["latin"], weight: "400", variable: "--font-script" });
 
 export const metadata: Metadata = {
-  title: { default: "Cherié · The soft wire-free bralette", template: "%s · Cherié" },
-  description: "Cherié makes soft, wire-free lingerie, sized with care. Find your size in a minute.",
+  title: { default: "Cherié · Soft lingerie made with seaweed-based fibre", template: "%s · Cherié" },
+  description:
+    "Cherié makes soft, wire-free lingerie with seaweed-based fibre, sized with care. Find your size in a minute.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -25,54 +29,48 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${heading.variable} ${body.variable} ${script.variable}`}>
       <body>
         <Motion />
-        <header className="site-header">
-          <div className="wrap header-inner">
-            <Link href="/" className="wordmark">
-              Cherié
-            </Link>
-            <nav className="nav" aria-label="Main">
-              <Link href="/#bralette" className="nav-link">
-                The bralette
-              </Link>
-              <Link href="/#promise" className="nav-link">
-                Our promise
-              </Link>
-              <Link href="/#faq" className="nav-link">
-                FAQ
-              </Link>
-              <Link href="/contact" className="nav-link">
-                Contact
-              </Link>
-              <Link href="/size-finder" className="primary btn-small">
-                Find your size
-              </Link>
-            </nav>
-          </div>
-        </header>
+        <SiteHeader />
 
         {children}
 
         <footer className="site-footer">
-          <div className="wrap footer-inner">
+          <div className="wrap-wide footer-grid">
             <div className="footer-brand">
               <CherieCharacter size={56} disc className="footer-character" />
               <div>
                 <Link href="/" className="wordmark">
                   Cherié
                 </Link>
-                <p className="footer-line">Soft, wire-free lingerie, sized with care.</p>
+                <p className="footer-line">Soft, wire-free lingerie made with seaweed-based fibre, sized with care.</p>
               </div>
             </div>
-            <nav className="footer-nav" aria-label="Footer">
-              <Link href="/#bralette">The bralette</Link>
+            <nav className="footer-col" aria-label="Shop">
+              <span className="label">Shop</span>
+              <Link href="/shop">Shop all</Link>
+              <Link href="/shop?c=bras">Bras</Link>
+              <Link href="/shop?c=briefs">Briefs</Link>
+              <Link href="/shop?c=sets">Sets</Link>
+              <Link href="/shop?c=lounge">Lounge</Link>
+            </nav>
+            <nav className="footer-col" aria-label="Cherié">
+              <span className="label">Cherié</span>
+              <Link href="/fabric">The fabric</Link>
               <Link href="/size-finder">Find your size</Link>
-              <Link href="/#promise">Our promise</Link>
               <Link href="/#faq">FAQ</Link>
               <Link href="/contact">Contact</Link>
               <Link href="/privacy">Privacy</Link>
             </nav>
           </div>
-          <p className="wrap footer-small">© 2026 Cherié</p>
+          <div className="wrap-wide footer-small">
+            <p>© 2026 Cherié</p>
+            <p>
+              Demo store: product names, prices and photos are placeholders. Photos from{" "}
+              <a href="https://unsplash.com" target="_blank" rel="noreferrer">
+                Unsplash
+              </a>
+              ; video by {HERO_VIDEO.credit}.
+            </p>
+          </div>
         </footer>
       </body>
     </html>

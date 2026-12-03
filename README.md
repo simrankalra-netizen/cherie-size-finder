@@ -6,6 +6,17 @@ The home page introduces the bralette, shows the size chart (read from the same 
 
 Built as a hackathon MVP with Next.js, plain TypeScript for the sizing, and Google Gemini for the short written fit note.
 
+**Live site:** https://cherie-india.vercel.app · **Code:** https://github.com/simrankalra-netizen/cherie-size-finder
+
+| Page | What it does |
+|---|---|
+| `/` | Brand home page: animated monogram, the bralette, size chart, promise, FAQ |
+| `/size-finder` | The size finder (the 3 tests below) |
+| `/contact` | Contact form: saves each message to Supabase and sends two emails (see [Contact form](#contact-form)) |
+| `/privacy` | Plain-language privacy policy (a draft to review before launch) |
+
+A 60-second brand film (landscape and vertical) is made from code in [`video/`](video/) with Remotion.
+
 > ⚠️ The size chart in [`data/size-chart.ts`](data/size-chart.ts) uses **placeholder numbers**. Replace them with Cherié's real measurements before launch.
 
 ---
@@ -161,7 +172,41 @@ You need **Node.js (LTS)** and **git**.
 
 ### Deploy to Vercel
 
-Import the GitHub repo in Vercel, add `GEMINI_API_KEY` under **Settings → Environment Variables**, and deploy.
+Import the GitHub repo in Vercel, add the environment variables below under **Settings → Environment Variables**, and deploy.
+
+| Variable | Used for |
+|---|---|
+| `GEMINI_API_KEY` | The AI fit note |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Saving contact messages (server only) |
+| `RESEND_API_KEY` | Sending the contact emails |
+| `CONTACT_FROM_EMAIL` | The "from" address, e.g. `"Cherié <hello@your-domain>"` |
+| `CONTACT_OWNER_EMAIL` | Where new-message notifications go |
+
+None of them start with `NEXT_PUBLIC_`, so none ever reach the browser.
+
+---
+
+## Contact form
+
+1. The visitor fills in name, email, phone (optional) and message, and ticks the consent box (unticked by default, linked to `/privacy`).
+2. The browser checks the fields, then sends them to `/api/contact`, which checks everything again: valid email, sensible lengths, consent ticked, a hidden honeypot field left empty, and at most 5 tries per visitor and 3 messages per email address in 10 minutes.
+3. The server saves a row in the Supabase table `contact_submissions`. Row-Level Security is on with no public policies, so nobody can read or write it from the browser; only the server's secret key can add and read rows.
+4. Only once the row is saved, Resend sends "New message from {name}" to the owner (reply-to set to the visitor) and "We've got your message — Cherié" to the visitor.
+5. If saving fails, the visitor sees an error and never a success message. If saving works but an email fails, the visitor still sees success and the error is logged.
+
+Table SQL: [`supabase/contact_submissions.sql`](supabase/contact_submissions.sql) (paste into Supabase → SQL Editor → Run).
+
+> ⚠️ Until a domain is verified in Resend, emails come from `onboarding@resend.dev` and Resend only delivers to the account owner's address, so visitors don't get their thank-you email yet.
+
+## Brand film
+
+```powershell
+cd video
+npm install
+npm run render
+```
+
+This makes `video/out/cherie-60s.mp4` (1920×1080) and `video/out/cherie-60s-vertical.mp4` (1080×1920, for Reels). Edit scenes and text in [`video/src/Film.tsx`](video/src/Film.tsx); `npm run studio` opens a live preview.
 
 ### Change the size chart
 
@@ -174,14 +219,28 @@ Edit the numbers in [`data/size-chart.ts`](data/size-chart.ts), following the in
 ```
 app/
   api/fit-note/route.ts   The only AI call (Gemini), with retries and checks
-  globals.css             Brand colours, fonts, fade-ins
+  api/contact/route.ts    Contact form: checks, spam limits, Supabase save, emails
+  globals.css             Brand colours, fonts, animations
   layout.tsx              Fonts, plus the site header and footer on every page
   page.tsx                The home page
   size-finder/page.tsx    The size finder page
-components/SizeFinder.tsx The form and the result card
-components/BraletteSketch.tsx  Line-drawing illustration (not a product photo)
+  contact/page.tsx        The contact page
+  privacy/page.tsx        The privacy policy
+components/
+  SizeFinder.tsx          The size finder form and result card
+  ContactForm.tsx         The contact form (loading, success and error states)
+  HeroMonogram.tsx        The animated "C" monogram in the hero
+  CherieCharacter.tsx     The cherries character and gold sparkles
+  BraletteSketch.tsx      Line-drawing illustration (not a product photo)
+  Motion.tsx              Scroll-in animations (off for reduced motion)
 data/size-chart.ts        ⚠️ The size chart: replace the placeholder numbers
-lib/sizing.ts             Plain-code input checks and size rule
-lib/copy-guard.ts         Banned phrases, note checks, the standard tip
-lib/sizing.test.ts        Automatic checks (npm test)
+lib/
+  sizing.ts               Plain-code input checks and size rule
+  copy-guard.ts           Banned phrases, note checks, the standard tip
+  contact.ts              Contact field rules and messages
+  contact-emails.ts       The two contact emails
+  rate-limit.ts           Per-visitor limit on repeated submissions
+  *.test.ts               Automatic checks (npm test)
+supabase/contact_submissions.sql  The contact table, with RLS on
+video/                    The 60-second brand film (Remotion)
 ```

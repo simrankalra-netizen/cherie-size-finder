@@ -1,0 +1,917 @@
+/* ---------- Shop look: inspired by Rouje, Skims, CUUP and Agent Provocateur ----------
+   Cherry frames the site (header, hero, footer), and the shop itself sits on
+   light cream "bands" so the photos breathe, like an editorial lingerie store. */
+
+.wrap-wide {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-left: 32px;
+  padding-right: 32px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Light sections switch text back to dark, like cards do. */
+.light-band {
+  background: var(--cream);
+  color: var(--text);
+  --heading: var(--cherry);
+  --text: var(--ink);
+  --text-soft: var(--ink-soft);
+  --label: var(--rose);
+  --line: var(--beige);
+  padding: 88px 0;
+}
+
+.light-band-tight {
+  padding-top: 0;
+}
+
+.light-band .primary {
+  color: var(--paper);
+  background: var(--cherry);
+}
+
+.light-band a:focus-visible {
+  outline-color: var(--rose);
+}
+
+/* ---------- Announcement bar and header ---------- */
+
+.announce {
+  background: var(--cherry-deep);
+  color: var(--logo-cream);
+  border-bottom: 1px solid var(--line);
+}
+
+.announce-inner {
+  margin: 0 auto;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.announce-inner a {
+  text-decoration: none;
+}
+
+.announce-inner a:hover {
+  color: var(--gold);
+}
+
+.announce-dot {
+  color: var(--gold);
+  font-size: 10px;
+}
+
+.site-header {
+  background: var(--cherry);
+}
+
+.header-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  min-height: 76px;
+}
+
+.header-wordmark {
+  font-size: 40px;
+  grid-column: 2;
+}
+
+.nav-left {
+  display: flex;
+  gap: 26px;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 26px;
+  grid-column: 3;
+}
+
+/* Phone menu */
+.menu {
+  display: none;
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+}
+
+.menu summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu-icon,
+.menu-icon::before,
+.menu-icon::after {
+  display: block;
+  width: 20px;
+  height: 1.5px;
+  background: var(--logo-cream);
+  position: relative;
+  transition: transform 200ms ease;
+}
+
+.menu-icon::before,
+.menu-icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.menu-icon::before {
+  top: -6px;
+}
+
+.menu-icon::after {
+  top: 6px;
+}
+
+.menu[open] .menu-icon {
+  background: transparent;
+}
+
+.menu[open] .menu-icon::before {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.menu[open] .menu-icon::after {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+.menu-panel {
+  position: absolute;
+  top: calc(100% + 16px);
+  left: -16px;
+  width: min(320px, calc(100vw - 32px));
+  background: var(--cherry-deep);
+  border: 1px solid var(--line);
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgba(20, 0, 0, 0.45);
+}
+
+.menu-panel a {
+  padding: 13px 24px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.menu-panel a:hover {
+  background: rgba(238, 220, 200, 0.06);
+  color: var(--gold);
+}
+
+/* ---------- Video hero ---------- */
+
+.hero-video {
+  position: relative;
+  min-height: min(88vh, 860px);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: var(--cherry-deep) var(--poster) center / cover no-repeat;
+}
+
+.hero-video video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A cherry wash over the sea, so the brand colour leads and text stays readable. */
+.hero-video-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(70, 5, 1, 0.92) 0%, rgba(70, 5, 1, 0.45) 45%, rgba(70, 5, 1, 0.15) 100%),
+    linear-gradient(to right, rgba(99, 8, 5, 0.55), rgba(99, 8, 5, 0) 70%);
+}
+
+.hero-video-content {
+  position: relative;
+  width: 100%;
+  padding-top: 120px;
+  padding-bottom: 72px;
+}
+
+.hero-video-content h1 {
+  font-size: clamp(48px, 7.5vw, 104px);
+  line-height: 1;
+  max-width: 17ch;
+}
+
+.script-line {
+  font-family: var(--font-script), cursive;
+  font-weight: 400;
+  color: var(--blush);
+  font-size: 0.8em;
+  line-height: 1.25;
+  margin-top: 8px;
+}
+
+.hero-video-content .lead {
+  max-width: 30em;
+  color: var(--logo-cream);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-video video {
+    display: none;
+  }
+}
+
+/* ---------- Section heads, links ---------- */
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 36px;
+}
+
+.section-head h2 {
+  margin-bottom: 0;
+}
+
+.text-link {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--heading);
+  text-underline-offset: 6px;
+  white-space: nowrap;
+}
+
+/* ---------- Category tiles (Skims) ---------- */
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.category-tile {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--beige);
+  text-decoration: none;
+}
+
+.category-tile img,
+.product-media img,
+.lookbook img,
+.editorial-media img,
+.fabric-steps img,
+.product-gallery img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.category-tile img {
+  transition: transform 1200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.category-tile:hover img {
+  transform: scale(1.05);
+}
+
+.category-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(70, 5, 1, 0.65), rgba(70, 5, 1, 0) 50%);
+}
+
+.category-name {
+  position: absolute;
+  left: 20px;
+  bottom: 18px;
+  z-index: 1;
+  font-family: var(--font-heading), Georgia, serif;
+  font-weight: 600;
+  font-style: italic;
+  font-size: 32px;
+  color: var(--paper);
+}
+
+/* ---------- Product grid and cards (Skims / CUUP) ---------- */
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 40px 20px;
+}
+
+.product-card {
+  display: block;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.product-media {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--beige);
+  margin-bottom: 14px;
+}
+
+.product-media img {
+  position: absolute;
+  inset: 0;
+}
+
+.product-hover {
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.product-card:hover .product-hover,
+.product-card:focus-visible .product-hover {
+  opacity: 1;
+}
+
+.product-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: var(--paper);
+  color: var(--cherry);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+}
+
+.product-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.product-info p {
+  margin: 0;
+}
+
+.product-name {
+  font-family: var(--font-heading), Georgia, serif;
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.1;
+  color: var(--cherry);
+}
+
+.product-type {
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.product-price {
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.swatches {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: flex;
+  gap: 6px;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(58, 42, 44, 0.25);
+}
+
+/* ---------- Editorial split (Rouje) ---------- */
+
+.editorial {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--cherry-deep);
+}
+
+.editorial-media {
+  min-height: 620px;
+  overflow: hidden;
+}
+
+.editorial-text {
+  padding: 88px clamp(32px, 6vw, 96px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.editorial-text h2 {
+  font-size: clamp(38px, 4.5vw, 60px);
+}
+
+/* ---------- Fit first ---------- */
+
+.fit-grid {
+  align-items: center;
+}
+
+.badge.fit-badge {
+  width: min(220px, 60vw);
+  margin-bottom: 32px;
+  animation: none;
+}
+
+/* ---------- Lookbook (editorial mosaic) ---------- */
+
+.lookbook {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.lookbook figure {
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.lookbook figure:nth-child(2) {
+  margin-top: 64px;
+}
+
+.lookbook-script {
+  font-size: clamp(36px, 5vw, 56px);
+  color: var(--rose);
+  margin: 0;
+}
+
+/* ---------- Shop page ---------- */
+
+.shop-page {
+  padding-top: 56px;
+}
+
+.shop-head {
+  max-width: 640px;
+  margin-bottom: 28px;
+}
+
+.filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--beige);
+}
+
+.filter-tabs a {
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 10px 18px;
+  border: 1px solid var(--beige);
+  border-radius: 999px;
+  background: var(--paper);
+  transition: background 200ms ease, color 200ms ease;
+}
+
+.filter-tabs a:hover {
+  border-color: var(--cherry);
+}
+
+.filter-tabs a.is-active {
+  background: var(--cherry);
+  border-color: var(--cherry);
+  color: var(--paper);
+}
+
+.shop-count {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin: 16px 0 24px;
+}
+
+.demo-note {
+  margin: 56px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* ---------- Product page ---------- */
+
+.product-page {
+  padding-top: 32px;
+}
+
+.crumbs {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 24px;
+}
+
+.crumbs a {
+  text-decoration: none;
+}
+
+.crumbs a:hover {
+  color: var(--cherry);
+}
+
+.product-layout {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 56px;
+  align-items: start;
+}
+
+.product-gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.product-gallery img {
+  aspect-ratio: 3 / 4;
+  background: var(--beige);
+}
+
+.product-details {
+  position: sticky;
+  top: 100px;
+}
+
+.product-details h1 {
+  font-size: clamp(44px, 5vw, 64px);
+  line-height: 1;
+}
+
+.product-subtitle {
+  margin: 8px 0 16px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.product-description {
+  margin: 16px 0 28px;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--beige);
+}
+
+.option-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.option-label span {
+  color: var(--ink-soft);
+}
+
+.colour-choices,
+.size-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.colour-choice,
+.size-choice {
+  position: relative;
+  cursor: pointer;
+}
+
+.colour-choice input,
+.size-choice input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.colour-choice span:not(.visually-hidden) {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(58, 42, 44, 0.25);
+  box-shadow: 0 0 0 3px var(--cream);
+  transition: box-shadow 200ms ease;
+}
+
+.colour-choice input:checked + span {
+  box-shadow: 0 0 0 3px var(--cream), 0 0 0 4px var(--cherry);
+}
+
+.size-choice span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--beige);
+  background: var(--paper);
+  font-weight: 500;
+  transition: background 200ms ease, color 200ms ease;
+}
+
+.size-choice input:checked + span {
+  background: var(--cherry);
+  border-color: var(--cherry);
+  color: var(--paper);
+}
+
+.colour-choice input:focus-visible + span,
+.size-choice input:focus-visible + span {
+  outline: 2px solid var(--rose);
+  outline-offset: 3px;
+}
+
+.option-help {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.option-help a {
+  color: var(--cherry);
+  text-underline-offset: 4px;
+}
+
+.buy {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  background: var(--cherry);
+  color: var(--paper);
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 18px 24px;
+  transition: background 200ms ease;
+}
+
+.buy:hover {
+  background: var(--cherry-deep);
+}
+
+.product-accordions {
+  margin-top: 32px;
+}
+
+.related {
+  margin-top: 96px;
+}
+
+/* ---------- Fabric page ---------- */
+
+.fabric-hero {
+  position: relative;
+  min-height: min(70vh, 640px);
+  display: flex;
+  align-items: flex-end;
+  background-size: cover;
+  background-position: center;
+}
+
+.fabric-hero-content {
+  position: relative;
+  width: 100%;
+  padding-top: 120px;
+  padding-bottom: 64px;
+}
+
+.fabric-hero-content h1 {
+  font-size: clamp(48px, 7vw, 96px);
+  line-height: 1;
+  max-width: 12ch;
+}
+
+.fabric-steps {
+  list-style: none;
+  padding: 0;
+  margin: 40px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+
+.fabric-steps img {
+  aspect-ratio: 4 / 5;
+  margin-bottom: 20px;
+}
+
+.fabric-steps p {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+/* ---------- Footer ---------- */
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 40px;
+}
+
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-col a {
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.footer-col a:hover {
+  color: var(--gold);
+}
+
+.footer-small {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.footer-small p {
+  margin: 0;
+}
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 1100px) {
+  .nav-left {
+    display: none;
+  }
+  .menu {
+    display: block;
+  }
+}
+
+@media (max-width: 960px) {
+  .product-grid,
+  .category-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .editorial,
+  .product-layout {
+    grid-template-columns: 1fr;
+  }
+  .editorial-media {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+  .product-details {
+    position: static;
+  }
+  .fabric-steps {
+    grid-template-columns: 1fr;
+  }
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .wrap-wide {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .light-band {
+    padding: 64px 0;
+  }
+  .light-band-tight {
+    padding-top: 0;
+  }
+  .hide-sm,
+  .hide-md {
+    display: none;
+  }
+  .header-wordmark {
+    font-size: 32px;
+  }
+  .nav-right .btn-small {
+    padding: 10px 12px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+  .menu-text {
+    display: none;
+  }
+  .product-grid {
+    gap: 28px 12px;
+  }
+  .product-name {
+    font-size: 19px;
+  }
+  .product-info {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .category-name {
+    font-size: 24px;
+    left: 14px;
+    bottom: 12px;
+  }
+  .lookbook {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lookbook figure:nth-child(2) {
+    margin-top: 40px;
+  }
+  .lookbook figure:nth-child(3) {
+    display: none;
+  }
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .hero-video-content {
+    padding-bottom: 48px;
+  }
+}
+
+@media (max-width: 1100px) and (min-width: 701px) {
+  .hide-md {
+    display: none;
+  }
+}
