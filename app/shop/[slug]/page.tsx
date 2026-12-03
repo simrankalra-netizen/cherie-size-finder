@@ -62,8 +62,10 @@ export default async function ProductPage({ params }: Props) {
               <details open>
                 <summary>Fabric</summary>
                 <p>
-                  Knitted from a fibre made using seaweed. The exact make-up of this piece, with percentages, will be
-                  shared before the first drop goes on sale.
+                  Made with seaweed-based fibre: a soft plant cellulose (a kind of lyocell) with seaweed spun into every
+                  strand, blended with a little stretch. Soft, smooth and light. The exact blend of this piece, with
+                  percentages, will be shared before the first drop goes on sale.{" "}
+                  <Link href="/fabric">About the fabric</Link>
                 </p>
               </details>
               <details>
@@ -76,7 +78,10 @@ export default async function ProductPage({ params }: Props) {
               </details>
               <details>
                 <summary>Care</summary>
-                <p>Hand wash cool or use a delicate cycle in a wash bag. Lay flat to dry.</p>
+                <p>
+                  Wash cool, by hand or on a delicate cycle in a wash bag, with a mild detergent. No bleach or softener.
+                  Lay flat to dry, out of strong sun.
+                </p>
               </details>
             </div>
           </div>

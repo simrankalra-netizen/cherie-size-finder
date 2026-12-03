@@ -19,7 +19,11 @@ const RIBBON = ["Made with seaweed-based fibre", "Soft", "Wire-free", "Sized wit
 const FAQS = [
   {
     q: "What does seaweed-based fibre mean?",
-    a: "Our fabric is knitted from a fibre made using seaweed. We'll share the full make-up of every piece, with exact percentages, before the first drop goes on sale.",
+    a: "It's a soft plant cellulose fibre (a kind of lyocell) with finely ground seaweed spun into every strand. It's blended with plain cellulose fibre and a little stretch, then knitted into fabric. We'll list the exact blend of every piece before the first drop goes on sale.",
+  },
+  {
+    q: "Does the seaweed do anything for my skin?",
+    a: "We don't claim that it does. We chose seaweed fabric because it feels soft, smooth and light, not for any skin-care promise.",
   },
   {
     q: "Which sizes are in the first drop?",
@@ -144,8 +148,8 @@ export default function Home() {
             It begins with seaweed
           </h2>
           <p className="lead reveal" style={stagger(2)}>
-            Every Cherié piece is knitted from a fibre made using seaweed, into a fabric that feels smooth and soft from
-            the first wear.
+            Every Cherié piece is made with a soft plant fibre that has seaweed spun into every strand, knitted into a
+            fabric that feels smooth, light and breathable from the first wear.
           </p>
           <Link href="/fabric" className="secondary reveal" style={stagger(3)}>
             Read the fabric story
