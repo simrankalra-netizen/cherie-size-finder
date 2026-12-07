@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Cormorant_Garamond, Jost, Sacramento } from "next/font/google";
+import ChatWidget from "../components/ChatWidget";
 import CherieCharacter from "../components/CherieCharacter";
 import Motion from "../components/Motion";
 import SiteHeader from "../components/SiteHeader";
@@ -8,6 +9,7 @@ import { HERO_VIDEO } from "../data/products";
 import "./tailwind.css";
 import "./globals.css";
 import "./shop.css";
+import "./chat.css";
 
 const heading = Cormorant_Garamond({
   subsets: ["latin"],
@@ -74,6 +76,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </p>
           </div>
         </footer>
+
+        <ChatWidget />
       </body>
     </html>
   );

@@ -5,63 +5,17 @@
 // NO skin, health, vitamin or mineral claims, and no "eco-friendly",
 // "sustainable", "biodegradable", "plastic-free", "non-toxic" or "carbon
 // neutral". ⚠️ Fill in Cherié's real blend in COMPOSITION once the supplier
-// confirms it (and say which named fibre it is, if any).
+// confirms it, in data/knowledge.ts (and say which named fibre it is, if any).
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EDITORIAL, photo, photoSet } from "../../data/products";
+import { CARE, COMPOSITION, FABRIC_FAQS as FAQS, FEEL, KNOWN, NOT_CLAIMED, STEPS } from "../../data/knowledge";
 
 export const metadata: Metadata = {
   title: "The fabric",
   description: "What seaweed fabric is, how it feels, what's in a Cherié piece, and how to care for it.",
 };
-
-const STEPS = [
-  {
-    title: "Seaweed",
-    text: "Seaweed is gathered, dried and ground into a very fine powder.",
-    image: EDITORIAL.kelpForest,
-  },
-  {
-    title: "Fibre",
-    text: "Plant cellulose from wood pulp is dissolved and spun into fibre, with the seaweed powder added along the way, so it sits inside every strand rather than on the surface.",
-    image: EDITORIAL.seaweedStill,
-  },
-  {
-    title: "Fabric",
-    text: "That seaweed fibre is blended with plain cellulose fibre and a little stretch, then knitted into a soft fabric and sewn into each piece.",
-    image: EDITORIAL.sky,
-  },
-];
-
-const FEEL = [
-  { title: "Soft and smooth", text: "A fine, silky knit that feels gentle next to you, with no scratchy finish." },
-  { title: "Light", text: "Thin and light enough for a wire-free bralette you forget you're wearing." },
-  {
-    title: "Breathable",
-    text: "Cellulose fibres like lyocell are known for letting air through and handling moisture well, which helps on warm days.",
-  },
-  { title: "A gentle hold", text: "A soft, second-skin stretch rather than a firm, shaping one." },
-];
-
-const KNOWN = [
-  "It's a plant-based cellulose fibre, with seaweed spun into each strand.",
-  "It feels soft, smooth and light.",
-  "Cellulose fibres like this are known for being breathable and good with moisture.",
-];
-
-const NOT_CLAIMED = [
-  "That the fabric passes vitamins or minerals from seaweed into your skin. Seaweed contains them, but a garment delivering them hasn't been shown.",
-  "That it heals, soothes or treats skin in any way.",
-  "That a whole piece breaks down naturally. Most stretch lingerie includes a little elastane, and ours will list it.",
-];
-
-// ⚠️ Replace "To be confirmed" with the real numbers from the supplier.
-const COMPOSITION = [
-  { part: "Main fabric", fibres: "Seaweed-based cellulose fibre, plain cellulose fibre", share: "To be confirmed" },
-  { part: "Stretch", fibres: "Elastane", share: "To be confirmed" },
-  { part: "Elastic, lace and trims", fibres: "Listed on each product", share: "To be confirmed" },
-];
 
 const LABEL_TIPS = [
   {
@@ -75,36 +29,6 @@ const LABEL_TIPS = [
   {
     title: "Check the extras",
     text: "Elastic, lace, thread and labels can be made of different materials from the main fabric.",
-  },
-];
-
-const CARE = [
-  "Wash cool, by hand or on a delicate cycle, inside a wash bag.",
-  "Use a mild detergent, and skip bleach and fabric softener.",
-  "Don't wring it. Gently press out the water and lay it flat to dry, out of strong sun.",
-  "No tumble dryer, and no ironing over elastic or lace.",
-];
-
-const FAQS = [
-  {
-    q: "Is it 100% seaweed?",
-    a: "No fabric is. Seaweed fabric is made from plant cellulose with seaweed spun into it, and it's usually blended with plain cellulose fibre and a little elastane for stretch. We'll list the exact blend of every piece.",
-  },
-  {
-    q: "Is it the same as lyocell?",
-    a: "It's a kind of lyocell: a cellulose fibre with seaweed added while it's spun. You may also see it sold under brand names such as SeaCell™.",
-  },
-  {
-    q: "Will it put vitamins into my skin?",
-    a: "We don't claim that. Seaweed is rich in minerals, but there isn't good evidence that a fabric passes them on to the person wearing it. We chose this fabric for how it feels.",
-  },
-  {
-    q: "Is it plastic-free?",
-    a: "The main fibre is plant-based, but most stretch lingerie contains some elastane, and lace and elastic can too. We'll show every material on each product, so you can decide for yourself.",
-  },
-  {
-    q: "How do I look after it?",
-    a: "Wash cool on a delicate cycle or by hand, in a wash bag, and lay it flat to dry. The full care guide is above.",
   },
 ];
 

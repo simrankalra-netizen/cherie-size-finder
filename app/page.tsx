@@ -14,32 +14,9 @@ import ProductCard from "../components/ProductCard";
 import { Sparkle } from "../components/CherieCharacter";
 import { SIZE_CHART } from "../data/size-chart";
 import { CATEGORIES, EDITORIAL, HERO_VIDEO, PRODUCTS, photo, photoSet } from "../data/products";
+import { STORE_FAQS as FAQS } from "../data/knowledge";
 
 const RIBBON = ["Made with seaweed-based fibre", "Soft", "Wire-free", "Sized with care", "S · M · L · XL"];
-
-const FAQS = [
-  {
-    q: "What does seaweed-based fibre mean?",
-    a: "It's a soft plant cellulose fibre (a kind of lyocell) with finely ground seaweed spun into every strand. It's blended with plain cellulose fibre and a little stretch, then knitted into fabric. We'll list the exact blend of every piece before the first drop goes on sale.",
-  },
-  {
-    q: "Does the seaweed do anything for my skin?",
-    a: "We don't claim that it does. We chose seaweed fabric because it feels soft, smooth and light, not for any skin-care promise.",
-  },
-  {
-    q: "Which sizes are in the first drop?",
-    a: "S, M, L and XL. You can see the exact measurements for each size in the size chart above.",
-  },
-  {
-    q: "What if I'm between two sizes?",
-    a: "The size finder asks two quick questions about how your bras usually fit, and uses your answers to choose between the two sizes. It always shows you which way it went.",
-  },
-  { q: "Do the bras have wires?", a: "No. Every bra in the first drop is soft and wire-free." },
-  {
-    q: "When can I buy?",
-    a: "The waitlist is open now. Join it from any product page and we'll write to you first when the drop goes on sale.",
-  },
-];
 
 const stagger = (i: number) => ({ "--i": i }) as CSSProperties;
 
