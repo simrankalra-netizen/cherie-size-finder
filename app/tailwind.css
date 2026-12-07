@@ -26,4 +26,38 @@
   --color-border: var(--beige);
   --color-input: var(--beige);
   --color-ring: var(--rose);
+  --color-card: var(--paper);
+  --color-card-foreground: var(--ink);
+}
+
+@layer base {
+  /* Some components (the clothing rail) read these colours directly in their
+     inline styles, so they must exist as real CSS variables too. */
+  :root {
+    --color-foreground: var(--ink);
+    --color-muted-foreground: var(--ink-soft);
+  }
+
+  /* A small reset just for the clothing rail and its pop-up, standing in for
+     Tailwind's global reset (which we skip so the rest of the site is
+     unchanged). Without it, browsers draw grey boxes around its buttons. */
+  :where([data-slot="clothing-rail-hero"], [role="dialog"][aria-modal="true"]) :is(button) {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
+  }
+  :where([data-slot="clothing-rail-hero"], [role="dialog"][aria-modal="true"]) :is(p, ul, h3) {
+    margin: 0;
+  }
+  :where([data-slot="clothing-rail-hero"], [role="dialog"][aria-modal="true"]) ul {
+    padding: 0;
+    list-style: none;
+  }
+  :where([data-slot="clothing-rail-hero"], [role="dialog"][aria-modal="true"]) :is(img, svg) {
+    display: block;
+  }
 }

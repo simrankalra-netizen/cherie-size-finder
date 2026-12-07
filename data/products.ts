@@ -24,7 +24,7 @@ export type Product = {
 export const CATEGORIES: { id: Category; label: string; image: string }[] = [
   { id: "bras", label: "Bras", image: "photo-1593010318465-908b25273f16" },
   { id: "briefs", label: "Briefs", image: "photo-1634846382801-219c261d38a9" },
-  { id: "sets", label: "Sets", image: "photo-1599836641623-a596a2c44abc" },
+  { id: "sets", label: "Sets", image: "photo-1568441556126-f36ae0900180" },
   { id: "lounge", label: "Lounge", image: "photo-1759229874709-a8d0de083b91" },
 ];
 
@@ -123,7 +123,7 @@ export const PRODUCTS: Product[] = [
     category: "sets",
     price: 2399,
     colours: [INK, CHERRY],
-    images: ["photo-1599836641623-a596a2c44abc", "photo-1561375958-669d8413fa06"],
+    images: ["photo-1568441556126-f36ae0900180", "photo-1561375958-669d8413fa06"],
     usesSizeFinder: true,
     description: "A lace bralette and brief, softly lined and made without wires.",
   },

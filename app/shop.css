@@ -906,6 +906,46 @@
   }
 }
 
+/* ---------- The rail (test page) ---------- */
+
+.rail-page {
+  background: var(--cream);
+  padding: 24px 0 64px;
+  /* Light page: dark text, like the shop bands. */
+  --heading: var(--cherry);
+  --text: var(--ink);
+  --text-soft: var(--ink-soft);
+  --label: var(--rose);
+  color: var(--ink);
+}
+
+.rail-page h2 {
+  font-size: clamp(34px, 4.5vw, 52px);
+  margin: 0;
+}
+
+.rail-page .primary {
+  color: var(--paper);
+  background: var(--cherry);
+}
+
+/* The rail's pop-up is placed outside the page, so give it the dark text too. */
+[role="dialog"][aria-modal="true"] {
+  --heading: var(--cherry);
+  --text: var(--ink);
+  --text-soft: var(--ink-soft);
+  color: var(--ink);
+}
+
+[role="dialog"][aria-modal="true"] h3 {
+  font-size: clamp(30px, 3vw, 40px);
+}
+
+.rail-note {
+  margin-top: 24px;
+  padding: 0 16px;
+}
+
 /* ---------- Footer ---------- */
 
 .footer-grid {

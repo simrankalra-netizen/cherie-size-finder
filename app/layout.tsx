@@ -48,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav className="footer-col" aria-label="Shop">
               <span className="label">Shop</span>
               <Link href="/shop">Shop all</Link>
+              <Link href="/rail">The rail</Link>
               <Link href="/shop?c=bras">Bras</Link>
               <Link href="/shop?c=briefs">Briefs</Link>
               <Link href="/shop?c=sets">Sets</Link>
