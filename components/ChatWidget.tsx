@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import CherieCharacter from "./CherieCharacter";
+import CherieCharacter, { Sparkle } from "./CherieCharacter";
 import { photo } from "../data/products";
 import { CHAT_LIMITS, UNAVAILABLE, type ChatResponse } from "../lib/chat-guard";
 import type { ChatAction, ProductSummary } from "../lib/chat-tools";
@@ -24,8 +24,15 @@ type Message = {
 const STORAGE_KEY = "cherie-chat";
 const GREETING: Message = {
   role: "assistant",
-  text: "Hello, I'm here to help you find something soft that fits well. Ask me about sizes, the seaweed-based fabric, or what to wear.",
+  text: "Hi, I'm Cherié. How can I help you today? I can help you find your size, tell you about our seaweed-based fabric, or help you choose a piece.",
 };
+
+// The little speech bubble the character says on a first visit.
+const INTRO = "Hi, I'm Cherié. How can I help you?";
+const INTRO_KEY = "cherie-intro-seen";
+const INTRO_DELAY_MS = 1500;
+const INTRO_SHOW_MS = 12000;
+const TYPE_MS = 45; // per letter
 const STARTERS = ["Help me find my size", "What is seaweed fibre?", "Show me the bralettes", "When can I buy?"];
 
 // Site paths in a reply become links.
@@ -132,6 +139,44 @@ export default function ChatWidget() {
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const [intro, setIntro] = useState(false); // the speech bubble is showing
+  const [typed, setTyped] = useState(0); // how many letters of INTRO are showing
+  const [hovered, setHovered] = useState(false);
+
+  // First visit in this tab: say hello once, then tuck the bubble away.
+  useEffect(() => {
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem(INTRO_KEY) === "1";
+    } catch {
+      /* storage blocked: say hello anyway */
+    }
+    if (seen) {
+      setTyped(INTRO.length);
+      return;
+    }
+    const show = setTimeout(() => {
+      setIntro(true);
+      try {
+        sessionStorage.setItem(INTRO_KEY, "1"); // only once she has actually said hello
+      } catch {
+        /* ignore */
+      }
+    }, INTRO_DELAY_MS);
+    const hide = setTimeout(() => setIntro(false), INTRO_DELAY_MS + INTRO_SHOW_MS);
+    return () => {
+      clearTimeout(show);
+      clearTimeout(hide);
+    };
+  }, []);
+
+  // Type the hello out letter by letter (all at once if motion is reduced).
+  useEffect(() => {
+    if (!intro || typed >= INTRO.length) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setTyped(INTRO.length);
+    const t = setTimeout(() => setTyped((n) => n + 1), TYPE_MS);
+    return () => clearTimeout(t);
+  }, [intro, typed]);
 
   // Restore this tab's conversation.
   useEffect(() => {
@@ -202,26 +247,65 @@ export default function ChatWidget() {
   }
 
   const showStarters = messages.length === 1 && !waiting;
+  const bubble = !open && (intro || hovered);
+
+  function openChat() {
+    setIntro(false);
+    setOpen(true);
+  }
 
   return (
     <>
-      <button
-        ref={buttonRef}
-        type="button"
-        className={`chat-launcher${open ? " is-open" : ""}`}
-        aria-label={open ? "Close the Cherié assistant" : "Ask Cherié: open the chat assistant"}
-        aria-expanded={open}
-        aria-controls="cherie-chat"
-        onClick={() => (open ? close() : setOpen(true))}
+      <div
+        className={`chat-mascot${open ? " is-open" : ""}${bubble ? " is-talking" : ""}`}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
       >
-        {open ? (
-          <span aria-hidden className="chat-launcher-x">
-            ×
-          </span>
-        ) : (
-          <CherieCharacter size={46} />
+        {bubble && (
+          <div className="chat-intro">
+            <button type="button" className="chat-intro-text" onClick={openChat} tabIndex={-1}>
+              {/* The full line, invisible, keeps the bubble its final size while it types. */}
+              <span className="chat-intro-ghost" aria-hidden>
+                {INTRO}
+              </span>
+              <span className="chat-intro-typed" aria-hidden>
+                {INTRO.slice(0, Math.max(typed, hovered ? INTRO.length : 0))}
+                {intro && typed < INTRO.length && <span className="chat-caret" />}
+              </span>
+            </button>
+            {intro && (
+              <button type="button" className="chat-intro-close" aria-label="Hide the greeting" onClick={() => setIntro(false)}>
+                ×
+              </button>
+            )}
+          </div>
         )}
-      </button>
+        {bubble && (
+          <span className="chat-sparkles" aria-hidden>
+            <Sparkle size={14} className="sparkle" style={{ left: -6, top: 4 }} />
+            <Sparkle size={10} className="sparkle" style={{ right: -4, top: -8, ["--delay" as string]: "0.8s" }} />
+            <Sparkle size={12} className="sparkle" style={{ left: 2, bottom: -2, ["--delay" as string]: "1.6s" }} />
+          </span>
+        )}
+        <span className="chat-shadow" aria-hidden />
+        <button
+          ref={buttonRef}
+          type="button"
+          className={`chat-launcher${open ? " is-open" : ""}`}
+          aria-label={open ? "Close the Cherié assistant" : `${INTRO} Open the chat assistant`}
+          aria-expanded={open}
+          aria-controls="cherie-chat"
+          onClick={() => (open ? close() : openChat())}
+        >
+          {open ? (
+            <span aria-hidden className="chat-launcher-x">
+              ×
+            </span>
+          ) : (
+            <CherieCharacter size={46} />
+          )}
+        </button>
+      </div>
 
       {open && (
         <section id="cherie-chat" className="chat-panel" role="dialog" aria-label="Ask Cherié">
