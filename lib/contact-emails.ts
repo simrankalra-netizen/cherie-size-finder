@@ -1,6 +1,12 @@
 // The two emails sent after a message is saved. Plain code, no AI.
 // Everything the visitor typed is escaped before it goes into HTML, so a
 // message containing <tags> shows as text and can't change the email.
+//
+// Security: the thank-you email goes to whatever address was typed into the
+// form, and we can't check it belongs to the sender. So it must NEVER repeat
+// what they wrote: otherwise anyone could use it to send their own text (a scam
+// link, say) to a stranger, from Cherié's address. It only greets by first
+// name, and only when that looks like a real, short name.
 
 import { REPLY_WITHIN, type ContactData } from "./contact";
 
@@ -24,6 +30,17 @@ export function escapeHtml(value: string): string {
 const oneLine = (value: string) => value.replace(/[\r\n]+/g, " ").trim();
 const firstName = (name: string) => oneLine(name).split(/\s+/)[0] || oneLine(name);
 const multiline = (value: string) => escapeHtml(value).replace(/\r?\n/g, "<br>");
+
+// Letters (any language), with an optional hyphen or apostrophe: "Ananya",
+// "Anne-Marie", "D'Souza". No digits, dots, slashes or @, so no links or addresses.
+const PLAIN_NAME = /^\p{L}+(?:['’-]\p{L}+)*$/u;
+const MAX_GREETING_NAME = 24;
+
+/** The first name to greet the visitor with, or null if it isn't a plain short name. */
+export function greetingName(name: string): string | null {
+  const first = firstName(name);
+  return first.length <= MAX_GREETING_NAME && PLAIN_NAME.test(first) ? first : null;
+}
 
 function formatTime(iso: string): string {
   return new Date(iso).toLocaleString("en-IN", {
@@ -89,7 +106,8 @@ export function ownerNotification(data: ContactData, meta: { id: string; created
 
 /** Email 2: a warm, short acknowledgement to the person who wrote to us. */
 export function visitorAcknowledgement(data: ContactData): Email {
-  const name = escapeHtml(firstName(data.name));
+  const first = greetingName(data.name);
+  const thanks = first ? `Thank you, ${first}.` : "Thank you.";
 
   const html = `<!doctype html>
 <html><body style="margin:0;padding:24px;background:${CREAM};font-family:Arial,Helvetica,sans-serif;color:${INK}">
@@ -98,32 +116,29 @@ export function visitorAcknowledgement(data: ContactData): Email {
       <span style="font-family:Georgia,serif;font-style:italic;font-size:30px;color:${CHERRY}">Cherié</span>
     </td></tr>
     <tr><td style="background:${PAPER};border:1px solid ${LINE};border-radius:6px;padding:32px 28px">
-      <h1 style="margin:0 0 16px;font-family:Georgia,serif;font-size:26px;font-weight:normal;color:${CHERRY}">Thank you, ${name}.</h1>
+      <h1 style="margin:0 0 16px;font-family:Georgia,serif;font-size:26px;font-weight:normal;color:${CHERRY}">${escapeHtml(thanks)}</h1>
       <p style="margin:0 0 14px;font-size:16px;line-height:1.6">We've got your message, and it's safely with us.</p>
       <p style="margin:0 0 14px;font-size:16px;line-height:1.6">Someone from Cherié will reply within ${REPLY_WITHIN}. There's nothing else you need to do in the meantime.</p>
-      <p style="margin:24px 0 6px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${CHERRY}">Your message</p>
-      <p style="margin:0;padding:14px 16px;background:${CREAM};border-left:2px solid ${CHERRY};font-size:15px;line-height:1.6">${multiline(data.message)}</p>
       <p style="margin:24px 0 0;font-size:16px;line-height:1.6">Warmly,<br><span style="font-family:Georgia,serif;font-style:italic;color:${CHERRY}">Cherié</span></p>
     </td></tr>
     <tr><td style="padding:18px 8px 0;text-align:center;font-size:12px;line-height:1.5;color:#6F5F60">
-      You're receiving this because you wrote to us through the Cherié website.
+      You're receiving this because this address was used to write to us through the Cherié website.<br>
+      If that wasn't you, you can ignore this email: we won't write again unless you reply.
     </td></tr>
   </table>
 </body></html>`;
 
   const text = [
-    `Thank you, ${firstName(data.name)}.`,
+    thanks,
     "",
     "We've got your message, and it's safely with us.",
     `Someone from Cherié will reply within ${REPLY_WITHIN}. There's nothing else you need to do in the meantime.`,
     "",
-    "Your message:",
-    data.message,
-    "",
     "Warmly,",
     "Cherié",
     "",
-    "You're receiving this because you wrote to us through the Cherié website.",
+    "You're receiving this because this address was used to write to us through the Cherié website.",
+    "If that wasn't you, you can ignore this email: we won't write again unless you reply.",
   ].join("\n");
 
   return { subject: "We've got your message — Cherié", html, text };

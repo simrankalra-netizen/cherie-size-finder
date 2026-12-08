@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { BANNED_PHRASES } from "./copy-guard";
 import { validateContact, REPLY_WITHIN } from "./contact";
-import { escapeHtml, ownerNotification, visitorAcknowledgement } from "./contact-emails";
+import { escapeHtml, greetingName, ownerNotification, visitorAcknowledgement } from "./contact-emails";
 import { allowRequest } from "./rate-limit";
 
 const good = {
@@ -89,6 +89,37 @@ describe("the emails", () => {
       expect(all).not.toContain(phrase);
     }
   });
+});
+
+describe("the thank-you email can't be used to send someone else's words", () => {
+  const scam = "Your order is on hold. Verify your payment at https://evil.example/pay";
+  const checked = validateContact({ ...good, message: scam });
+  if (!checked.ok) throw new Error("test data should be valid");
+
+  it("never repeats the visitor's message", () => {
+    const e = visitorAcknowledgement(checked.data);
+    for (const part of [e.subject, e.html, e.text]) {
+      expect(part).not.toContain("evil.example");
+      expect(part).not.toContain("Verify your payment");
+    }
+  });
+
+  it("greets a plain first name", () => {
+    expect(greetingName("Ananya Rao")).toBe("Ananya");
+    expect(greetingName("Anne-Marie")).toBe("Anne-Marie");
+    expect(greetingName("D'Souza")).toBe("D'Souza");
+    expect(visitorAcknowledgement(checked.data).text).toContain("Thank you, Ananya.");
+  });
+
+  it.each(["https://evil.example", "evil.example/pay", "win@prize.com", "Call9999999999", "A".repeat(30)])(
+    "falls back to a plain thank-you for a name like %s",
+    (name) => {
+      expect(greetingName(name)).toBeNull();
+      const e = visitorAcknowledgement({ ...checked.data, name });
+      expect(e.text.startsWith("Thank you.")).toBe(true);
+      expect(`${e.html} ${e.text}`).not.toContain(name);
+    },
+  );
 });
 
 describe("the per-visitor limit", () => {
